@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Domino Matematika — Edisi Meja Poker (36 Kartu)</title>
+  <style>
+    :root {
+      --bg-dark: #0b1610;
+      --felt-1: #165e3b;
+      --felt-2: #0f442a;
+      --wood-1: #5c3218;
+      --wood-2: #3a1d0c;
+      --gold: #d4af37;
+      --gold-soft: #f3d678;
+      --panel-bg: #0f2419;
+      --text-light: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at center, #163022 0%, #0b1610 100%);
+      color: var(--text-light);
+      overflow: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* NAVBAR */
+    .navbar {
+      height: 56px;
+      background: rgba(11, 22, 16, 0.96);
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      position: relative;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; border: 1px solid var(--gold); flex-shrink: 0;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--gold-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-btn {
+      padding: 6px 11px; border-radius: 10px; border: 1px solid rgba(212,175,55,0.45);
+      background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .nav-btn:hover { background: rgba(212,175,55,0.22); }
+    .nav-turn-pill {
+      padding: 5px 10px; border-radius: 999px; background: #065f46; border: 1px solid #34d399;
+      font-size: 11px; font-weight: 800; color: #ecfdf5; max-width: 170px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Connection Status Pill */
+    .conn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
+      color: #fff; cursor: pointer;
+    }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .conn-online .conn-dot { background: #10b981; }
+    .conn-offline .conn-dot { background: #ef4444; }
+    .conn-connecting .conn-dot { background: #fbbf24; }
+
+    /* TOAST */
+    #toast-wrap {
+      position: fixed; top: 66px; right: 14px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 300px;
+    }
+    .toast {
+      padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #fff;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast-success { background: #059669; }
+    .toast-error { background: #dc2626; }
+    .toast-warning { background: #d97706; }
+    .toast-info { background: #1e293b; }
+
+    /* SCREENS */
+    .screen { height: calc(100vh - 56px); width: 100%; overflow-y: auto; }
+
+    /* LOBBY */
+    .lobby-wrap {
+      min-height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 20px 14px;
+    }
+    .lobby-card {
+      width: 100%; max-width: 680px; background: rgba(15, 36, 25, 0.94);
+      border: 2px solid var(--gold); border-radius: 24px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .lobby-title { text-align: center; font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .lobby-sub { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .field-label { display: block; font-size: 11px; font-weight: 800; color: var(--gold-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .text-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1;
+      font-size: 14px; font-weight: 700; outline: none;
+    }
+    .text-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.28); }
+    .online-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .mode-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .btn-primary {
+      width: 100%; padding: 12px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #2563eb, #0d9488); color: #fff;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(13,148,136,0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%; padding: 10px; border-radius: 12px;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(212,175,55,0.45);
+      color: var(--gold-soft); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(212,175,55,0.18); }
+    .count-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .count-btn {
+      padding: 10px 0; border-radius: 12px; border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06); color: #fff; font-weight: 900; cursor: pointer;
+    }
+    .count-btn.active { background: var(--gold); color: #1e1404; border-color: #fff; }
+    .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .player-inp-wrap { display: flex; align-items: center; gap: 8px; }
+    .p-badge {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--gold);
+      color: #1e1404; font-weight: 900; font-size: 13px; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opts-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; font-size: 13px; color: #e2e8f0; }
+    .opts-row label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+    .rejoin-banner, .resume-banner {
+      width: 100%; max-width: 680px; margin-bottom: 14px;
+      background: rgba(16, 185, 129, 0.16); border: 2px solid #34d399;
+      border-radius: 16px; padding: 12px 16px; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .lobby-p-card {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px; padding: 10px 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; font-size: 13px;
+    }
+    .online-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; margin-right: 4px; flex-shrink: 0; }
+    .online-dot.off { background: #64748b; }
+
+    /* GAME LAYOUT (POKER TABLE + SIDE HAND) */
+    #screen-game { display: flex; flex-direction: row; overflow: hidden; }
+
+    .table-stage {
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at center, #1b3d2b 0%, #09130d 100%);
+    }
+
+    /* Seats Strip */
+    .seats-bar {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 8px; padding: 8px 12px; z-index: 15;
+      background: rgba(9, 19, 13, 0.72); border-bottom: 1px solid rgba(212,175,55,0.28);
+    }
+    .seat-chip {
+      display: flex; align-items: center; gap: 8px; padding: 5px 11px;
+      border-radius: 999px; background: rgba(15, 36, 25, 0.9);
+      border: 1.5px solid rgba(255,255,255,0.2); font-size: 12px;
+    }
+    .seat-chip.active {
+      border-color: var(--gold); background: #0f3b26;
+      box-shadow: 0 0 0 2px rgba(212,175,55,0.35), 0 0 18px rgba(212,175,55,0.25);
+    }
+    .seat-suit { font-size: 15px; line-height: 1; }
+    .suit-red { color: #f87171; }
+    .suit-black { color: #e2e8f0; }
+    .seat-meta { display: flex; flex-direction: column; line-height: 1.15; }
+    .seat-name { font-weight: 800; color: #fff; font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
+    .seat-stats { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .seat-turn-badge {
+      padding: 1px 6px; border-radius: 999px; background: var(--gold);
+      color: #1e1404; font-size: 9px; font-weight: 900;
+    }
+    .seat-score {
+      padding: 3px 8px; border-radius: 999px; background: var(--gold);
+      color: #1e1404; font-size: 11px; font-weight: 900;
+    }
+
+    /* Zoomable Viewport */
+    .board-viewport {
+      flex: 1; position: relative; overflow: hidden; cursor: grab;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .board-viewport:active { cursor: grabbing; }
+    #board-canvas {
+      transform-origin: center center;
+      transition: transform 0.08s linear;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px;
+    }
+
+    /* Oval Poker Table */
+    .poker-table {
+      min-width: 780px; min-height: 410px;
+      border-radius: 999px;
+      padding: 22px;
+      background: linear-gradient(145deg, var(--wood-1), var(--wood-2));
+      border: 4px solid var(--gold);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.72), inset 0 2px 12px rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .poker-felt {
+      width: 100%; height: 100%; min-height: 360px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, var(--felt-1) 0%, var(--felt-2) 78%, #092b1b 100%);
+      border: 2px solid rgba(212,175,55,0.55);
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.55);
+      padding: 28px 46px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    }
+    .felt-label {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(243,214,120,0.85); display: flex; align-items: center; gap: 10px;
+    }
+    .board-count-pill {
+      padding: 2px 9px; border-radius: 999px; background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(212,175,55,0.5); color: #fff; font-size: 11px;
+    }
+
+    /* End-to-End Domino Chain Row */
+    .chain-row {
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: nowrap; gap: 0;
+    }
+    .chain-connector {
+      width: 14px; height: 6px; background: var(--gold); flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(212,175,55,0.6);
+    }
+
+    /* Drop Zones */
+    .drop-zone {
+      width: 146px; min-height: 82px; flex-shrink: 0;
+      border-radius: 14px; border: 2px dashed rgba(243,214,120,0.7);
+      background: rgba(0,0,0,0.28); padding: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .drop-zone-title { font-size: 10px; font-weight: 900; color: var(--gold-soft); margin-bottom: 4px; text-transform: uppercase; }
+    .drop-zone-val { font-size: 11.5px; font-weight: 800; color: #fff; word-break: break-word; }
+    .drop-zone.drag-ready { border-color: #60a5fa; background: rgba(37,99,235,0.22); }
+    .drop-zone.drag-over { transform: scale(1.06); border-color: #fde047; background: rgba(250,204,21,0.28); box-shadow: 0 0 0 4px rgba(250,204,21,0.25); }
+
+    /* Zoom Controls Floating */
+    .zoom-controls {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px; z-index: 25;
+      background: rgba(9, 19, 13, 0.9); border: 1.5px solid var(--gold);
+      border-radius: 999px; padding: 5px 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .zoom-btn {
+      padding: 5px 11px; border-radius: 999px; border: none;
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .zoom-btn:hover { background: var(--gold); color: #1e1404; }
+    #zoom-pct { font-size: 12px; font-weight: 900; color: var(--gold-soft); min-width: 44px; text-align: center; }
+
+    /* RIGHT SIDE PANEL (PLAYER HAND) */
+    .hand-panel {
+      width: 280px; height: 100%; flex-shrink: 0;
+      background: var(--panel-bg); border-left: 2px solid var(--gold);
+      display: flex; flex-direction: column; z-index: 20;
+    }
+    .hand-header {
+      padding: 10px 12px; border-bottom: 1px solid rgba(212,175,55,0.3);
+      background: rgba(0,0,0,0.25);
+    }
+    .hand-owner-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+    .hand-owner { font-size: 13px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hand-meta { font-size: 11px; color: var(--gold-soft); font-weight: 700; }
+
+    /* Big Scroll Buttons */
+    .scroll-bar-btns {
+      display: flex; gap: 6px; padding: 8px 10px;
+      background: rgba(0,0,0,0.32); border-bottom: 1px solid rgba(212,175,55,0.25);
+    }
+    .big-scroll-btn {
+      flex: 1; height: 44px; border-radius: 12px;
+      background: linear-gradient(180deg, #1a4d34, #103322);
+      border: 1.5px solid var(--gold); color: var(--gold-soft);
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .big-scroll-btn:hover { background: var(--gold); color: #1e1404; }
+
+    /* Hand List with Thick Gold Scrollbar */
+    .hand-list {
+      flex: 1; overflow-y: auto; padding: 10px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .hand-list::-webkit-scrollbar { width: 14px; height: 14px; }
+    .hand-list::-webkit-scrollbar-track { background: #0a1811; border-radius: 999px; }
+    .hand-list::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #f3d678, #b8860b);
+      border-radius: 999px; border: 3px solid #0a1811;
+    }
+
+    .hand-footer {
+      padding: 9px 10px; border-top: 1px solid rgba(212,175,55,0.3);
+      background: rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 6px;
+    }
+    .action-btn {
+      width: 100%; padding: 9px; border-radius: 10px; border: none;
+      font-size: 12px; font-weight: 800; cursor: pointer; color: #fff;
+    }
+    .btn-skip { background: #d97706; }
+    .btn-host-skip { background: #e11d48; }
+    .btn-end { background: #475569; }
+    .btn-privacy { background: #0f766e; }
+
+    /* Privacy Curtain */
+    .privacy-box {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 16px; gap: 10px;
+    }
+
+    /* DOMINO CARDS (6 Themes) */
+    .domino-card {
+      flex-shrink: 0; border-radius: 12px; overflow: hidden;
+      background: #fff; color: #0f172a; border: 2px solid #cbd5e1;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+      transition: transform 0.14s, opacity 0.14s;
+    }
+    .domino-card:active { cursor: grabbing; }
+    .domino-card.is-dragging { opacity: 0.3; }
+    .domino-card.is-selected { box-shadow: 0 0 0 3px #fde047, 0 8px 20px rgba(0,0,0,0.4); transform: scale(1.02); }
+    .domino-card.on-board { width: 178px; cursor: default; }
+    .card-hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 3px 7px; font-size: 9px; font-weight: 900; color: #fff;
+    }
+    .card-body {
+      display: grid; grid-template-columns: 1fr 12px 1fr; align-items: stretch; min-height: 54px;
+    }
+    .card-half {
+      padding: 6px; display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1.2; word-break: break-word;
+    }
+    .card-div {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; border-left: 1px dashed #cbd5e1; border-right: 1px dashed #cbd5e1;
+    }
+    .card-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+    .t-blue { border-color: #2563eb; } .t-blue .card-hdr { background: #2563eb; } .t-blue .half-l { background: #eff6ff; } .t-blue .card-dot { background: #2563eb; }
+    .t-teal { border-color: #0d9488; } .t-teal .card-hdr { background: #0d9488; } .t-teal .half-l { background: #f0fdfa; } .t-teal .card-dot { background: #0d9488; }
+    .t-orange { border-color: #ea580c; } .t-orange .card-hdr { background: #ea580c; } .t-orange .half-l { background: #fff7ed; } .t-orange .card-dot { background: #ea580c; }
+    .t-purple { border-color: #7c3aed; } .t-purple .card-hdr { background: #7c3aed; } .t-purple .half-l { background: #f5f3ff; } .t-purple .card-dot { background: #7c3aed; }
+    .t-pink { border-color: #db2777; } .t-pink .card-hdr { background: #db2777; } .t-pink .half-l { background: #fdf2f8; } .t-pink .card-dot { background: #db2777; }
+    .t-amber { border-color: #d97706; } .t-amber .card-hdr { background: #d97706; } .t-amber .half-l { background: #fffbeb; } .t-amber .card-dot { background: #d97706; }
+
+    #drag-ghost {
+      position: fixed; pointer-events: none; z-index: 9999; width: 220px;
+      transform: translate(-50%, -50%) scale(1.06) rotate(-2deg);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-5px); }
+    }
+    .animate-shake { animation: shakeX 0.34s ease; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal-box {
+      width: 100%; max-width: 420px; background: #0f2419; border: 2px solid var(--gold);
+      border-radius: 20px; padding: 20px; color: #fff;
+    }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.07);
+      margin-bottom: 7px; font-size: 13px;
+    }
+    .lb-rank { font-weight: 900; color: var(--gold-soft); width: 24px; }
+
+    /* FINISHED / PODIUM */
+    .podium-wrap {
+      display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+      margin: 24px 0; min-height: 180px;
+    }
+    .podium-col { display: flex; flex-direction: column; align-items: center; width: 110px; text-align: center; }
+    .podium-bar {
+      width: 100%; border-radius: 16px 16px 0 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-weight: 900; color: #1e1404;
+      border: 2px solid #fff;
+    }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 768px) {
+      .online-grid, .players-grid { grid-template-columns: 1fr; }
+      #screen-game { flex-direction: column; }
+      .hand-panel {
+        width: 100%; height: 230px; border-left: none; border-top: 2px solid var(--gold);
+      }
+      .hand-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: center; }
+      .hand-list .domino-card { width: 205px; }
+      .hand-footer { flex-direction: row; flex-wrap: wrap; }
+      .hand-footer .action-btn { width: auto; flex: 1; padding: 7px 8px; font-size: 11px; }
+      .nav-turn-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-wrap"></div>
+
+  <!-- MODAL LEADERBOARD -->
+  <div id="modal-lb" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:17px;font-weight:900;">🏆 Leaderboard Langsung</h3>
+        <button id="btn-close-lb" class="nav-btn">✕</button>
+      </div>
+      <div id="lb-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="modal-confirm" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 id="confirm-title" style="font-size:17px;font-weight:900;margin-bottom:8px;">Konfirmasi</h3>
+      <p id="confirm-msg" style="font-size:13px;color:#cbd5e1;margin-bottom:18px;"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="confirm-cancel" class="nav-btn">Batal</button>
+        <button id="confirm-ok" class="nav-btn" style="background:#dc2626;border-color:#f87171;">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">🎲</div>
+      <div style="min-width:0;">
+        <div class="brand-title">Domino Matematika</div>
+        <div class="brand-sub">Meja Poker • 36 Kartu Rantai Tertutup</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="btn-conn-status" class="conn-pill conn-connecting" title="Status koneksi ruang online">
+        <span class="conn-dot"></span><span id="conn-label">Siap • Vercel</span>
+      </button>
+      <span id="nav-turn-text" class="nav-turn-pill hidden">Giliran: -</span>
+      <button id="btn-open-lb" class="nav-btn hidden">🏆 Skor</button>
+      <button id="btn-sound" class="nav-btn" title="Efek Suara">🔊</button>
+      <button id="btn-home" class="nav-btn hidden">Beranda</button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: LOBBY -->
+  <main id="screen-lobby" class="screen">
+    <div class="lobby-wrap">
+      <!-- Banner Gabung Kembali (Online) -->
+      <div id="rejoin-banner" class="rejoin-banner hidden">
+        <div>
+          <div style="font-size:11px;font-weight:900;color:#6ee7b7;text-transform:uppercase;">Sesi Online Tersimpan</div>
+          <div id="rejoin-info" style="font-size:13px;font-weight:800;">-</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-dismiss-rejoin" class="nav-btn">Abaikan</button>
+          <button id="btn-rejoin-room" class="nav-btn" style="background:#059669;border-color:#6ee7b7;">Gabung Kembali →</button>
+        </div>
+      </div>
+
+      <!-- Banner Lanjutkan (Offline) -->
+      <div id="resume-banner" class="resume-banner hidden">
+        <div>
+          <div style="font-size:11px;font-weight:900;color:#fde68a;text-transform:uppercase;">Progres Offline Tersimpan</div>
+          <div id="resume-info" style="font-size:13px;font-weight:800;">-</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-discard-save" class="nav-btn">Hapus</button>
+          <button id="btn-resume-offline" class="nav-btn" style="background:#d97706;border-color:#fcd34d;">Lanjutkan →</button>
+        </div>
+      </div>
+
+      <!-- LOBBY: ONLINE ENTRY -->
+      <div id="lobby-online-entry" class="lobby-card">
+        <div class="lobby-title">♠ Domino Matematika ♦</div>
+        <div class="lobby-sub">Persamaan Kuadrat, Diskriminan, Fungsi &amp; Operasi Aljabar — 36 Kartu</div>
+
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px;">
+          <div>
+            <label class="field-label" for="input-online-name">Nama Pemain</label>
+            <input id="input-online-name" type="text" class="text-input" maxlength="20" placeholder="Contoh: Budi" />
+          </div>
+          <div>
+            <label class="field-label" for="input-online-class">Kelas</label>
+            <input id="input-online-class" type="text" class="text-input" maxlength="10" placeholder="Contoh: 9A" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div class="online-grid">
+          <div class="mode-box">
+            <div style="font-weight:900;font-size:14px;">Buat Ruang (Host/Guru)</div>
+            <div style="font-size:12px;color:#cbd5e1;flex:1;">Buat kode ruang online. Pemain cukup memasukkan kode ruang yang sama.</div>
+            <button id="btn-create-room" class="btn-primary">+ Buat Ruang</button>
+          </div>
+          <div class="mode-box">
+            <div style="font-weight:900;font-size:14px;">Gabung Ruang</div>
+            <input id="input-join-code" type="text" class="text-input" maxlength="6" placeholder="KODE 6 DIGIT" style="text-align:center;letter-spacing:0.2em;text-transform:uppercase;" />
+            <button id="btn-join-room" class="btn-primary" style="background:linear-gradient(135deg,#0d9488,#059669);">Masuk Ruang →</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button id="btn-switch-offline" class="btn-secondary">💻 Main Mode Offline (Pass &amp; Play di 1 Perangkat)</button>
+        </div>
+      </div>
+
+      <!-- LOBBY: ONLINE WAITING ROOM -->
+      <div id="lobby-online-wait" class="lobby-card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <div class="field-label" style="margin-bottom:2px;">Kode Ruang Online</div>
+            <div id="wait-room-code" style="font-size:28px;font-weight:900;letter-spacing:0.18em;color:var(--gold-soft);">------</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-copy-code" class="nav-btn">📋 Salin Kode</button>
+            <button id="btn-leave-online" class="nav-btn" style="background:#991b1b;">Keluar</button>
+          </div>
+        </div>
+
+        <div class="field-label">Pemain Bergabung (<span id="wait-player-count">0</span>)</div>
+        <div id="wait-players-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:18px;"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span id="wait-status-msg" style="font-size:13px;color:#cbd5e1;font-weight:600;">Menunggu pemain...</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-p2p-invite" class="btn-secondary hidden" style="width:auto;padding:12px 16px;">Kode Ruang</button>
+            <button id="btn-start-online" class="btn-primary hidden" style="width:auto;padding:12px 24px;">🚀 Mulai Permainan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOBBY: OFFLINE SETUP -->
+      <div id="lobby-offline-setup" class="lobby-card hidden">
+        <div class="lobby-title">Mode Offline (1 Perangkat)</div>
+        <div class="lobby-sub">Default 4 pemain, bisa diubah 2–6 pemain. Tanpa internet!</div>
+
+        <label class="field-label">Jumlah Pemain / Kelompok</label>
+        <div id="count-buttons" class="count-row"></div>
+
+        <label class="field-label">Nama Pemain / Kelompok</label>
+        <div id="player-inputs-grid" class="players-grid"></div>
+
+        <div class="opts-row">
+          <label><input id="opt-privacy" type="checkbox" /> Layar Tutup Kartu (Pass &amp; Play)</label>
+          <label><input id="opt-speed" type="checkbox" checked /> Bonus Kecepatan</label>
+        </div>
+
+        <button id="btn-start-offline" class="btn-primary">🚀 Mulai Game Offline</button>
+        <div style="margin-top:10px;">
+          <button id="btn-switch-online" class="btn-secondary">← Kembali ke Mode Online</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: ACTIVE GAME -->
+  <main id="screen-game" class="screen hidden">
+    <!-- LEFT: POKER TABLE -->
+    <div class="table-stage">
+      <div id="seats-bar" class="seats-bar"></div>
+
+      <div id="board-viewport" class="board-viewport">
+        <div id="board-canvas">
+          <div class="poker-table">
+            <div class="poker-felt">
+              <div class="felt-label">
+                <span>♠ Rantai Domino Kuadrat ♦</span>
+                <span id="board-count-pill" class="board-count-pill">1 / 36</span>
+              </div>
+              <div id="chain-row" class="chain-row">
+                <div id="drop-left" class="drop-zone">
+                  <div class="drop-zone-title">← Ujung Kiri</div>
+                  <div id="left-end-val" class="drop-zone-val">-</div>
+                </div>
+                <div id="chain-cards-wrap" style="display:flex;align-items:center;"></div>
+                <div id="drop-right" class="drop-zone">
+                  <div class="drop-zone-title">Ujung Kanan →</div>
+                  <div id="right-end-val" class="drop-zone-val">-</div>
+                </div>
+              </div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.7);font-weight:600;">
+                Seret &amp; lepas kartu ke <strong>Ujung Kiri</strong> (cocokkan SOAL) atau <strong>Ujung Kanan</strong> (cocokkan JAWABAN)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="zoom-controls">
+        <button id="btn-zoom-out" class="zoom-btn">−</button>
+        <span id="zoom-pct">100%</span>
+        <button id="btn-zoom-in" class="zoom-btn">+</button>
+        <button id="btn-zoom-reset" class="zoom-btn" title="Reset 100%">⌂</button>
+        <button id="btn-zoom-fit" class="zoom-btn">Fit</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: PLAYER HAND PANEL -->
+    <aside class="hand-panel">
+      <div class="hand-header">
+        <div class="hand-owner-row">
+          <div id="hand-owner" class="hand-owner">-</div>
+          <span id="turn-timer" style="font-size:11px;font-weight:900;color:#6ee7b7;">0s</span>
+        </div>
+        <div id="hand-meta" class="hand-meta">0 kartu • 0 poin</div>
+      </div>
+
+      <div id="scroll-bar-btns" class="scroll-bar-btns">
+        <button id="btn-scroll-prev" class="big-scroll-btn">▲ Atas</button>
+        <button id="btn-scroll-next" class="big-scroll-btn">▼ Bawah</button>
+      </div>
+
+      <div id="privacy-box" class="privacy-box hidden">
+        <div style="font-size:32px;">🙈</div>
+        <div style="font-size:13px;font-weight:800;">Kartu Disembunyikan</div>
+        <div style="font-size:11.5px;color:#cbd5e1;">Giliran: <strong id="privacy-player-name">-</strong></div>
+        <button id="btn-reveal" class="btn-primary" style="width:auto;padding:10px 18px;">👁 Buka Kartu</button>
+      </div>
+
+      <div id="hand-list" class="hand-list"></div>
+
+      <div class="hand-footer">
+        <button id="btn-privacy-toggle" class="action-btn btn-privacy hidden">🙈 Sembunyikan Kartu</button>
+        <button id="btn-skip" class="action-btn btn-skip">⏭ Lewati Giliran (Skip)</button>
+        <button id="btn-host-skip" class="action-btn btn-host-skip hidden">⏭ Host: Lewati Pemain</button>
+        <button id="btn-end-game" class="action-btn btn-end">Akhiri Game</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- SCREEN 3: PODIUM / FINISHED -->
+  <main id="screen-finished" class="screen hidden">
+    <div class="lobby-wrap">
+      <div class="lobby-card" style="text-align:center;">
+        <div style="font-size:12px;font-weight:900;color:var(--gold-soft);text-transform:uppercase;margin-bottom:4px;">🎉 Permainan Selesai</div>
+        <h2 style="font-size:28px;font-weight:900;">Podium Juara</h2>
+        <div id="podium-wrap" class="podium-wrap"></div>
+        <div id="final-lb" style="text-align:left;margin-bottom:18px;"></div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button id="btn-play-again" class="btn-primary" style="width:auto;padding:12px 24px;">🔄 Main Lagi</button>
+          <button id="btn-back-lobby" class="btn-secondary" style="width:auto;padding:12px 24px;">Kembali ke Beranda</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+
+    (function () {
+      'use strict';
+
+      var $ = function (id) { return document.getElementById(id); };
+      var STORAGE_KEY = 'domino_poker_offline_v3';
+      var ONLINE_SESSION_KEY = 'domino_poker_online_session_v1';
+      var fbUser = null;
+      var fbConnState = 'online';
+      var isP2PHost = false;
+      var peerConnections = {};
+      var peerChannels = {};
+      var hostChannel = null;
+      var roomSocket = null;
+      var roomSocketReady = false;
+      var roomSocketRole = null;
+      var p2pMode = 'idle';
+      var p2pPendingRoomCode = null;
+      var isOnlineMode = false;
+      var activeRoomCode = null;
+      var onlineRoomData = null;
+      var pendingRejoin = null;
+      var hasPlayedWinSfx = false;
+
+      var THEMES = [
+        { cls: 't-blue' },
+        { cls: 't-teal' },
+        { cls: 't-orange' },
+        { cls: 't-purple' },
+        { cls: 't-pink' },
+        { cls: 't-amber' }
+      ];
+      var SUITS = [
+        { sym: '♠', red: false },
+        { sym: '♥', red: true },
+        { sym: '♦', red: true },
+        { sym: '♣', red: false },
+        { sym: '♠', red: false },
+        { sym: '♥', red: true }
+      ];
+
+      // 36 Closed-Loop Cards covering all 8 requested topics
+      var DECK = [
+        // 1. Akar-akar Persamaan Kuadrat
+        { id: 1,  left: 'y = -4',             right: 'Akar-akar dari x² − 5x + 6 = 0',                            topic: 'Akar PK' },
+        { id: 2,  left: 'x = 2 atau x = 3',   right: 'Akar-akar dari x² − 9 = 0',                                 topic: 'Akar PK' },
+        { id: 3,  left: 'x = -3 atau x = 3',  right: 'Akar-akar dari x² − 7x + 12 = 0',                           topic: 'Akar PK' },
+        { id: 4,  left: 'x = 3 atau x = 4',   right: 'Akar-akar dari x² + 5x + 6 = 0',                            topic: 'Akar PK' },
+        { id: 5,  left: 'x = -2 atau x = -3', right: 'Akar-akar dari x² − x − 6 = 0',                             topic: 'Akar PK' },
+        // 2. Diskriminan
+        { id: 6,  left: 'x = -2 atau x = 3',  right: 'Nilai diskriminan (D) dari x² − 4x + 4 = 0',                topic: 'Diskriminan' },
+        { id: 7,  left: 'D = 0',              right: 'Nilai diskriminan (D) dari x² − 5x + 6 = 0',                topic: 'Diskriminan' },
+        { id: 8,  left: 'D = 1',              right: 'Nilai diskriminan (D) dari x² + 2x + 5 = 0',                topic: 'Diskriminan' },
+        { id: 9,  left: 'D = -16',            right: 'Nilai diskriminan (D) dari 2x² − 3x − 2 = 0',               topic: 'Diskriminan' },
+        { id: 10, left: 'D = 25',             right: 'Nilai diskriminan (D) dari x² − 4x − 5 = 0',                topic: 'Diskriminan' },
+        // 3. Jenis-jenis Akar Berdasarkan Nilai Diskriminan
+        { id: 11, left: 'D = 36',             right: 'Jenis akar persamaan kuadrat jika D > 0',                   topic: 'Jenis Akar' },
+        { id: 12, left: '2 akar real berbeda',right: 'Jenis akar persamaan kuadrat jika D = 0',                   topic: 'Jenis Akar' },
+        { id: 13, left: 'Akar real kembar',   right: 'Jenis akar persamaan kuadrat jika D < 0',                   topic: 'Jenis Akar' },
+        { id: 14, left: 'Tidak punya akar real', right: 'Jenis akar dari x² − 6x + 9 = 0',                        topic: 'Jenis Akar' },
+        { id: 15, left: 'Akar kembar (D=0)',  right: 'Nilai x₁ + x₂ dari x² − 6x + 8 = 0',                        topic: 'Jumlah & Kali' },
+        // 4. Jumlah & Hasil Kali Akar-akar PK
+        { id: 16, left: '6',                  right: 'Nilai x₁ · x₂ dari x² + 4x − 12 = 0',                       topic: 'Jumlah & Kali' },
+        { id: 17, left: '-12',                right: 'Nilai x₁ + x₂ dari x² + 5x + 6 = 0',                        topic: 'Jumlah & Kali' },
+        { id: 18, left: '-5',                 right: 'Nilai x₁ · x₂ dari 2x² − 5x + 10 = 0',                      topic: 'Jumlah & Kali' },
+        { id: 19, left: '5',                  right: 'Nilai x₁ + x₂ dari 2x² − 8x + 3 = 0',                       topic: 'Jumlah & Kali' },
+        { id: 20, left: '4',                  right: 'Nilai x₁ · x₂ dari 3x² − 5x − 6 = 0',                       topic: 'Jumlah & Kali' },
+        // 5. Jenis Fungsi
+        { id: 21, left: '-2',                 right: 'Jenis fungsi f(x) = 3x + 5',                                topic: 'Jenis Fungsi' },
+        { id: 22, left: 'Fungsi Linear',      right: 'Jenis fungsi f(x) = x² − 2x + 1',                           topic: 'Jenis Fungsi' },
+        { id: 23, left: 'Fungsi Kuadrat',     right: 'Jenis fungsi f(x) = 7',                                     topic: 'Jenis Fungsi' },
+        { id: 24, left: 'Fungsi Konstan',     right: 'Jenis fungsi f(x) = f(-x)',                                 topic: 'Jenis Fungsi' },
+        { id: 25, left: 'Fungsi Genap',       right: 'Jika f(x)=2x+1 & g(x)=x−3, maka (f+g)(x)=',                 topic: 'Aljabar Fungsi' },
+        // 6. Operasi Aljabar pada Fungsi & Domainnya
+        { id: 26, left: '3x − 2',             right: 'Jika f(x)=x² & g(x)=2x, maka (f·g)(x)=',                    topic: 'Aljabar Fungsi' },
+        { id: 27, left: '2x³',                right: 'Jika f(x)=4x+2 & g(x)=x+5, maka (f−g)(x)=',                 topic: 'Aljabar Fungsi' },
+        { id: 28, left: '3x − 3',             right: 'Domain dari fungsi f(x) = 1 / (x − 2)',                     topic: 'Domain Fungsi' },
+        { id: 29, left: 'x ≠ 2',              right: 'Domain dari fungsi f(x) = √(x − 3)',                        topic: 'Domain Fungsi' },
+        // 7. Menyusun Persamaan Kuadrat jika Diketahui Akar-akarnya
+        { id: 30, left: 'x ≥ 3',              right: 'Persamaan kuadrat yang akar-akarnya 2 dan 5',               topic: 'Menyusun PK' },
+        { id: 31, left: 'x² − 7x + 10 = 0',   right: 'Persamaan kuadrat yang akar-akarnya -3 dan 4',              topic: 'Menyusun PK' },
+        { id: 32, left: 'x² − x − 12 = 0',    right: 'Persamaan kuadrat yang akar-akarnya -1 dan -3',             topic: 'Menyusun PK' },
+        { id: 33, left: 'x² + 4x + 3 = 0',    right: 'Persamaan kuadrat yang akar-akarnya -2 dan 5',              topic: 'Menyusun PK' },
+        // 8. Fungsi Kuadrat
+        { id: 34, left: 'x² − 3x − 10 = 0',   right: 'Sumbu simetri fungsi f(x) = x² − 4x + 3',                   topic: 'Fungsi Kuadrat' },
+        { id: 35, left: 'x = 2',              right: 'Titik potong sumbu Y dari f(x) = x² + 3x − 10',             topic: 'Fungsi Kuadrat' },
+        { id: 36, left: '(0, -10)',           right: 'Nilai minimum fungsi f(x) = x² − 4x',                       topic: 'Fungsi Kuadrat' }
+      ];
+
+      function getCard(id) { return DECK.find(function (c) { return c.id === id; }); }
+      function getTheme(id) { return THEMES[(id - 1) % THEMES.length]; }
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      // AUDIO
+      var soundOn = true;
+      var audioCtx = null;
+      function tone(f, d, t, delay) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = t || 'sine';
+          o.frequency.setValueAtTime(f, audioCtx.currentTime + (delay || 0));
+          g.gain.setValueAtTime(0.1, audioCtx.currentTime + (delay || 0));
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (delay || 0) + (d || 0.12));
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + (delay || 0));
+          o.stop(audioCtx.currentTime + (delay || 0) + (d || 0.12));
+        } catch (e) {}
+      }
+      var sfx = {
+        click: function () { tone(520, 0.05, 'sine', 0); },
+        correct: function () { tone(523, 0.1, 'triangle', 0); tone(659, 0.16, 'triangle', 0.09); },
+        wrong: function () { tone(210, 0.14, 'sawtooth', 0); tone(165, 0.18, 'sawtooth', 0.1); },
+        skip: function () { tone(350, 0.08, 'sine', 0); },
+        win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.2, 'triangle', i * 0.09); }); }
+      };
+
+      // UI HELPERS
+      function showToast(msg, type) {
+        var el = document.createElement('div');
+        el.className = 'toast toast-' + (type || 'info');
+        el.textContent = msg;
+        $('toast-wrap').appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 2400);
+      }
+
+      function showConfirm(title, msg, onOk) {
+        $('confirm-title').textContent = title;
+        $('confirm-msg').textContent = msg;
+        $('modal-confirm').classList.remove('hidden');
+        var close = function () {
+          $('modal-confirm').classList.add('hidden');
+          $('confirm-cancel').onclick = null;
+          $('confirm-ok').onclick = null;
+        };
+        $('confirm-cancel').onclick = close;
+        $('confirm-ok').onclick = function () { close(); onOk(); };
+      }
+
+      function showScreen(name) {
+        $('screen-lobby').classList.toggle('hidden', name !== 'lobby');
+        $('screen-game').classList.toggle('hidden', name !== 'game');
+        $('screen-finished').classList.toggle('hidden', name !== 'finished');
+        $('nav-turn-text').classList.toggle('hidden', name !== 'game');
+        $('btn-open-lb').classList.toggle('hidden', name !== 'game');
+        $('btn-home').classList.toggle('hidden', name === 'lobby');
+      }
+
+      function copyTextFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Kode ' + text + ' disalin!', 'success');
+        } catch (e) {
+          showToast('Gagal menyalin kode.', 'error');
+        }
+        ta.remove();
+      }
+
+      function buildCardHtml(c) {
+        return (
+          '<div class="card-hdr"><span>JAWABAN</span><span>' + escapeHtml(c.topic) + '</span><span>SOAL</span></div>' +
+          '<div class="card-body">' +
+            '<div class="card-half half-l">' + escapeHtml(c.left) + '</div>' +
+            '<div class="card-div"><span class="card-dot"></span><span class="card-dot"></span><span class="card-dot"></span></div>' +
+            '<div class="card-half">' + escapeHtml(c.right) + '</div>' +
+          '</div>'
+        );
+      }
+
+      // STATE
+      var setupCount = 4;
+      var gameState = null;
+      var selectedCardId = null;
+      var isCardsHidden = false;
+      var timerInterval = null;
+      var confettiAnim = null;
+
+      // ZOOM & PAN
+      var zoom = 1, panX = 0, panY = 0;
+      function applyTransform() {
+        $('board-canvas').style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+        $('zoom-pct').textContent = Math.round(zoom * 100) + '%';
+      }
+      function setZoom(z) { zoom = Math.max(0.4, Math.min(2.2, z)); applyTransform(); }
+      function fitBoard() {
+        var vp = $('board-viewport').getBoundingClientRect();
+        var canvasEl = $('board-canvas');
+        var cw = canvasEl.scrollWidth || 900;
+        var ch = canvasEl.scrollHeight || 480;
+        if (cw > 0 && ch > 0 && vp.width > 0 && vp.height > 0) {
+          var scale = Math.min(vp.width / cw, vp.height / ch, 1.2) * 0.94;
+          panX = 0; panY = 0;
+          setZoom(scale);
+        }
+      }
+
+      // ONLINE ROOM CODE VIA VERCEL WEBSOCKET (TANPA FIREBASE / DATABASE)
+      // Catatan: daftar ruang disimpan sementara di memori instance Function Vercel.
+      function setConnUI(state, text) {
+        fbConnState = state;
+        $('btn-conn-status').className = 'conn-pill conn-' + state;
+        $('conn-label').textContent = text;
+      }
+      function saveOnlineSession(code, name, cls) {
+        try { localStorage.setItem(ONLINE_SESSION_KEY, JSON.stringify({ roomCode: code, name: name, className: cls })); } catch (e) {}
+      }
+      function clearOnlineSession() {
+        try { localStorage.removeItem(ONLINE_SESSION_KEY); } catch (e) {}
+        pendingRejoin = null;
+      }
+      function checkOnlineRejoin() {
+        try { localStorage.removeItem(ONLINE_SESSION_KEY); } catch (e) {}
+        $('rejoin-banner').classList.add('hidden');
+      }
+      function generateRoomCode() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = '';
+        for (var i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+      function closeP2PModal() { /* Modal koneksi manual tidak digunakan lagi. */ }
+      function connectRoomSocket(role, initialMessage) {
+        return new Promise(function (resolve, reject) {
+          try {
+            if (!window.WebSocket) throw new Error('Browser tidak mendukung WebSocket.');
+            if (roomSocket) { try { roomSocket.close(); } catch (e) {} }
+            var scheme = location.protocol === 'https:' ? 'wss://' : 'ws://';
+            var socket = new WebSocket(scheme + location.host + '/api/ws');
+            roomSocket = socket; roomSocketRole = role; roomSocketReady = false;
+            var settled = false;
+            var timeout = setTimeout(function () {
+              if (!settled) { settled = true; try { socket.close(); } catch (e) {} reject(new Error('Server ruang tidak merespons. Pastikan proyek sudah dideploy ke Vercel.')); }
+            }, 15000);
+            socket.onopen = function () {
+              if (socket !== roomSocket) return;
+              socket.send(JSON.stringify(initialMessage));
+            };
+            socket.onmessage = function (event) {
+              if (socket !== roomSocket) return;
+              var msg; try { msg = JSON.parse(event.data); } catch (e) { return; }
+              handleRoomSocketMessage(msg);
+              if (!settled && (msg.type === 'created' || msg.type === 'joined')) {
+                settled = true; clearTimeout(timeout); roomSocketReady = true; resolve(true);
+              } else if (!settled && msg.type === 'error') {
+                settled = true; clearTimeout(timeout); reject(new Error(msg.message || 'Tidak dapat masuk ke ruang.'));
+              }
+            };
+            socket.onerror = function () {
+              if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('Koneksi WebSocket gagal. Periksa alamat deployment Vercel.')); }
+            };
+            socket.onclose = function () {
+              if (socket !== roomSocket) return;
+              roomSocketReady = false;
+              if (isOnlineMode) {
+                setConnUI('offline', 'Koneksi terputus');
+                if (roomSocketRole === 'player') showToast('Koneksi ruang terputus. Silakan keluar dan gabung kembali.', 'error');
+                else if (roomSocketRole === 'host') showToast('Koneksi host terputus. Ruang sementara tidak dapat dipulihkan otomatis.', 'error');
+              }
+            };
+          } catch (e) { reject(e); }
+        });
+      }
+      function sendRoomMessage(message) {
+        if (roomSocket && roomSocket.readyState === WebSocket.OPEN) {
+          try { roomSocket.send(JSON.stringify(message)); return true; } catch (e) {}
+        }
+        return false;
+      }
+      function handleRoomSocketMessage(msg) {
+        if (!msg || !msg.type) return;
+        if (msg.type === 'created') {
+          setConnUI('online', 'Host siap');
+          showToast('Ruang berhasil dibuat. Bagikan kode ruang kepada pemain.', 'success');
+          return;
+        }
+        if (msg.type === 'joined') {
+          setConnUI('online', 'Terhubung');
+          showToast('Berhasil masuk ke ruang online.', 'success');
+          return;
+        }
+        if (msg.type === 'player-join' && isP2PHost && onlineRoomData) {
+          var p = msg.player || {}, uid = String(p.uid || 'player-' + Math.random().toString(36).slice(2,9));
+          if (!onlineRoomData.players[uid]) {
+            onlineRoomData.players[uid] = { uid:uid, name:String(p.name || 'Pemain').slice(0,20), className:String(p.className || '-').slice(0,10), score:0, hand:[], online:true, isHost:false };
+            onlineRoomData.playerOrder.push(uid);
+          } else onlineRoomData.players[uid].online = true;
+          broadcastRoomState();
+          return;
+        }
+        if (msg.type === 'player-left' && isP2PHost && onlineRoomData) {
+          var leftUid = String(msg.uid || '');
+          if (onlineRoomData.players[leftUid]) onlineRoomData.players[leftUid].online = false;
+          broadcastRoomState();
+          return;
+        }
+        if (msg.type === 'action' && isP2PHost) {
+          hostApplyRemoteAction(String(msg.uid || ''), msg);
+          return;
+        }
+        if (msg.type === 'state' && !isP2PHost && msg.room) {
+          onlineRoomData = msg.room;
+          syncOnlineToUI();
+          return;
+        }
+        if (msg.type === 'host-disconnected') {
+          setConnUI('offline', 'Host terputus');
+          showToast('Host telah terputus. Ruang online ditutup.', 'error');
+          return;
+        }
+        if (msg.type === 'error') showToast(msg.message || 'Terjadi kesalahan ruang online.', 'error');
+      }
+      function sendToHost(message) {
+        if (!sendRoomMessage(Object.assign({ type:'action', uid:fbUser && fbUser.uid }, message))) {
+          showToast('Koneksi ke ruang belum aktif.', 'warning');
+        }
+      }
+      function sendStateToPeers() {
+        if (!isP2PHost || !onlineRoomData) return;
+        sendRoomMessage({ type:'state', room:onlineRoomData });
+      }
+      function broadcastRoomState() {
+        if (!isP2PHost || !onlineRoomData) return;
+        if (gameState) {
+          onlineRoomData.status = gameState.status;
+          onlineRoomData.chain = gameState.chain.slice();
+          onlineRoomData.turnIndex = gameState.turnIndex;
+          onlineRoomData.turnStart = gameState.turnStart;
+          onlineRoomData.speedBonus = gameState.speedBonus !== false;
+          gameState.players.forEach(function (p) {
+            if (onlineRoomData.players[p.uid]) {
+              onlineRoomData.players[p.uid].score = p.score;
+              onlineRoomData.players[p.uid].hand = p.hand.slice();
+            }
+          });
+        }
+        syncOnlineToUI();
+        sendStateToPeers();
+      }
+      function hostApplyRemoteAction(uid, msg) {
+        if (!gameState || gameState.status !== 'playing') return;
+        var active = gameState.players[gameState.turnIndex];
+        if (!active || active.uid !== uid) { showToast('Aksi ditolak: bukan giliran pemain tersebut.', 'warning'); return; }
+        if (msg.action === 'skip') {
+          gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
+          gameState.turnStart = Date.now(); sfx.skip(); broadcastRoomState(); return;
+        }
+        if (msg.action !== 'play') return;
+        var cardId = Number(msg.cardId), side = msg.side, exp = getExpectedIds();
+        var validSide = side === 'left' || side === 'right';
+        var ok = validSide && (side === 'left' ? cardId === exp.left : cardId === exp.right) && active.hand.indexOf(cardId) !== -1;
+        if (!ok) { active.score = Math.max(0, active.score - 20); broadcastRoomState(); return; }
+        var elapsed = Math.max(0, (Date.now() - gameState.turnStart) / 1000);
+        var bonus = gameState.speedBonus ? Math.max(0, Math.round(50 - elapsed * 2)) : 0;
+        active.score += 100 + bonus;
+        active.hand = active.hand.filter(function (id) { return id !== cardId; });
+        gameState.chain = side === 'left' ? [cardId].concat(gameState.chain) : gameState.chain.concat([cardId]);
+        gameState.status = (active.hand.length === 0 || gameState.chain.length >= 36) ? 'finished' : 'playing';
+        if (gameState.status !== 'finished') { gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length; gameState.turnStart = Date.now(); }
+        sfx.correct(); broadcastRoomState();
+      }
+      async function createOnlineRoom() {
+        var name = $('input-online-name').value.trim();
+        var cls = $('input-online-class').value.trim().toUpperCase() || '-';
+        if (!name) { showToast('Isi nama pemain dulu!', 'warning'); return; }
+        isP2PHost = true;
+        fbUser = { uid:'host-' + Math.random().toString(36).slice(2,10) };
+        var code = generateRoomCode(); activeRoomCode = code; isOnlineMode = true;
+        onlineRoomData = { roomCode:code, hostUid:fbUser.uid, status:'lobby', chain:[], playerOrder:[fbUser.uid], turnIndex:0, turnStart:Date.now(), speedBonus:true, players:{} };
+        onlineRoomData.players[fbUser.uid] = { uid:fbUser.uid, name:name, className:cls, score:0, hand:[], online:true, isHost:true };
+        saveOnlineSession(code,name,cls); syncOnlineToUI(); setConnUI('connecting','Menghubungkan...');
+        try {
+          await connectRoomSocket('host', { type:'create', roomCode:code, uid:fbUser.uid, player:{ uid:fbUser.uid, name:name, className:cls } });
+        } catch (e) {
+          showToast(e.message || 'Gagal membuat ruang.', 'error');
+          leaveOnlineLocal();
+        }
+      }
+      async function joinOnlineRoom() {
+        var code = $('input-join-code').value.trim().toUpperCase();
+        var name = $('input-online-name').value.trim();
+        var cls = $('input-online-class').value.trim().toUpperCase() || '-';
+        if (code.length !== 6) { showToast('Kode ruang harus 6 karakter!', 'warning'); return; }
+        if (!name) { showToast('Isi nama pemain dulu!', 'warning'); return; }
+        p2pPendingRoomCode = code; isP2PHost = false;
+        fbUser = { uid:'player-' + Math.random().toString(36).slice(2,10) };
+        activeRoomCode = code; isOnlineMode = true; saveOnlineSession(code,name,cls);
+        setConnUI('connecting','Mencari ruang...');
+        try {
+          await connectRoomSocket('player', { type:'join', roomCode:code, uid:fbUser.uid, player:{ uid:fbUser.uid, name:name, className:cls } });
+        } catch (e) {
+          showToast(e.message || 'Ruang tidak ditemukan.', 'error');
+          if (roomSocket) { try { roomSocket.close(); } catch (err) {} roomSocket = null; }
+          activeRoomCode = null; onlineRoomData = null; isOnlineMode = false; fbUser = null;
+          setConnUI('offline','Siap • Vercel');
+        }
+      }
+      function setMyOnlineFlag(online) {
+        if (!isP2PHost || !fbUser || !onlineRoomData) return;
+        if (onlineRoomData.players[fbUser.uid]) onlineRoomData.players[fbUser.uid].online = online;
+        broadcastRoomState();
+      }
+      function leaveOnlineLocal() {
+        if (roomSocket && roomSocket.readyState === WebSocket.OPEN) {
+          try { roomSocket.send(JSON.stringify({ type:'leave', uid:fbUser && fbUser.uid, roomCode:activeRoomCode })); } catch (e) {}
+        }
+        if (roomSocket) { try { roomSocket.close(); } catch (e) {} }
+        roomSocket = null; roomSocketReady = false; roomSocketRole = null;
+        Object.keys(peerConnections).forEach(function (id) { try { peerConnections[id].close(); } catch (e) {} });
+        peerConnections = {}; peerChannels = {}; hostChannel = null;
+        activeRoomCode = null; onlineRoomData = null; isOnlineMode = false; isP2PHost = false;
+        fbUser = null; gameState = null; clearOnlineSession();
+        stopConfetti(); $('lobby-online-wait').classList.add('hidden'); $('lobby-online-entry').classList.remove('hidden');
+        $('btn-p2p-invite').classList.add('hidden'); showScreen('lobby'); setConnUI('offline','Siap • Vercel');
+      }
+      function subscribeRoom(code) { /* Ruang ditemukan melalui WebSocket Vercel, tanpa database. */ }
+
+      async function startOnlineGame() {
+        if (!isP2PHost || !onlineRoomData || onlineRoomData.hostUid !== fbUser.uid) return;
+        var order = (onlineRoomData.playerOrder || []).filter(function (uid) { return onlineRoomData.players[uid] && onlineRoomData.players[uid].online !== false; });
+        if (order.length < 2) { showToast('Minimal 2 pemain terhubung untuk mulai!', 'warning'); return; }
+        var allIds = shuffle(DECK.map(function (c) { return c.id; }));
+        var starter = allIds.pop(), playersObj = {};
+        order.forEach(function (uid) {
+          var p = onlineRoomData.players[uid];
+          playersObj[uid] = { uid:uid, name:p.name, className:p.className, score:0, hand:[], online:p.online !== false, isHost:Boolean(p.isHost) };
+        });
+        allIds.forEach(function (cid, idx) { playersObj[order[idx % order.length]].hand.push(cid); });
+        gameState = { status:'playing', players:order.map(function(uid){return playersObj[uid];}), chain:[starter], turnIndex:0, turnStart:Date.now(), privacy:false, speedBonus:true };
+        selectedCardId = null; isCardsHidden = false; broadcastRoomState(); setTimeout(fitBoard,150);
+      }
+
+      function syncOnlineToUI() {
+        if (!onlineRoomData) return;
+        var order = onlineRoomData.playerOrder || [];
+        var playersArr = order.map(function (uid, idx) {
+          var p = onlineRoomData.players[uid];
+          if (!p) return null;
+          return { id:idx, uid:uid, name:p.name, className:p.className, score:p.score||0, hand:p.hand||[], online:p.online!==false, isHost:Boolean(p.isHost) };
+        }).filter(Boolean);
+        if (onlineRoomData.status === 'lobby') {
+          showScreen('lobby'); $('lobby-online-entry').classList.add('hidden'); $('lobby-offline-setup').classList.add('hidden'); $('lobby-online-wait').classList.remove('hidden');
+          $('wait-room-code').textContent = onlineRoomData.roomCode; $('wait-player-count').textContent = playersArr.length;
+          $('wait-players-grid').innerHTML = playersArr.map(function (p) { return '<div class="lobby-p-card"><div style="min-width:0;"><strong>' + escapeHtml(p.name) + '</strong>' + (p.isHost ? ' <span class="seat-turn-badge">HOST</span>' : '') + '<div style="font-size:10.5px;color:#cbd5e1;">' + escapeHtml(p.className) + '</div></div><span class="online-dot ' + (p.online?'':'off') + '"></span></div>'; }).join('');
+          var isHost = isP2PHost && fbUser && onlineRoomData.hostUid === fbUser.uid;
+          $('btn-start-online').classList.toggle('hidden', !isHost); $('btn-start-online').disabled = playersArr.filter(function(p){return p.online;}).length < 2;
+          $('btn-p2p-invite').classList.add('hidden');
+          $('wait-status-msg').textContent = isHost ? (playersArr.length < 2 ? 'Bagikan kode ruang kepada pemain. Mereka cukup memasukkan kode tersebut.' : 'Pemain siap. Host dapat memulai permainan.') : 'Menunggu host memulai permainan...';
+          return;
+        }
+        gameState = { status:onlineRoomData.status, players:playersArr, chain:onlineRoomData.chain||[], turnIndex:onlineRoomData.turnIndex||0, turnStart:onlineRoomData.turnStart||Date.now(), privacy:false, speedBonus:onlineRoomData.speedBonus!==false };
+        if (onlineRoomData.status === 'playing') { hasPlayedWinSfx=false; showScreen('game'); renderGame(); }
+        else if (onlineRoomData.status === 'finished') { showScreen('finished'); renderFinished(); if (!hasPlayedWinSfx) { hasPlayedWinSfx=true; sfx.win(); startConfetti(); } }
+      }
+
+      // OFFLINE LOBBY & SAVE
+      function saveGame() {
+        try { if (gameState && !isOnlineMode) localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState)); } catch (e) {}
+      }
+      function clearSave() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      }
+      function checkSavedGame() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          if (d && d.status === 'playing' && Array.isArray(d.players)) {
+            $('resume-info').textContent = d.players.length + ' pemain • ' + d.chain.length + '/36 kartu terpasang';
+            $('resume-banner').classList.remove('hidden');
+          }
+        } catch (e) {}
+      }
+
+      function renderLobby() {
+        var cw = $('count-buttons');
+        cw.innerHTML = [2, 3, 4, 5, 6].map(function (n) {
+          return '<button type="button" data-n="' + n + '" class="count-btn ' + (setupCount === n ? 'active' : '') + '">' + n + '</button>';
+        }).join('');
+        cw.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            sfx.click();
+            setupCount = Number(b.getAttribute('data-n'));
+            renderLobby();
+          });
+        });
+
+        var oldVals = Array.from($('player-inputs-grid').querySelectorAll('input')).map(function (i) { return i.value; });
+        var html = '';
+        for (var i = 0; i < setupCount; i++) {
+          var val = oldVals[i] !== undefined ? oldVals[i] : ('Pemain ' + (i + 1));
+          html += '<div class="player-inp-wrap"><span class="p-badge">' + (i + 1) + '</span>' +
+            '<input type="text" maxlength="20" class="text-input offline-name-inp" value="' + escapeHtml(val) + '" /></div>';
+        }
+        $('player-inputs-grid').innerHTML = html;
+      }
+
+      function startGame(reuseNames) {
+        isOnlineMode = false;
+        var names = reuseNames || Array.from(document.querySelectorAll('.offline-name-inp')).map(function (i, idx) {
+          return i.value.trim() || ('Pemain ' + (idx + 1));
+        });
+        var allIds = shuffle(DECK.map(function (c) { return c.id; }));
+        var starter = allIds.pop();
+        var players = names.map(function (nm, idx) { return { id: idx, name: nm, score: 0, hand: [] }; });
+        allIds.forEach(function (cid, idx) { players[idx % players.length].hand.push(cid); });
+
+        gameState = {
+          status: 'playing',
+          players: players,
+          chain: [starter],
+          turnIndex: 0,
+          turnStart: Date.now(),
+          privacy: $('opt-privacy').checked,
+          speedBonus: $('opt-speed').checked
+        };
+        selectedCardId = null;
+        isCardsHidden = Boolean(gameState.privacy);
+        stopConfetti();
+        saveGame();
+        showScreen('game');
+        renderGame();
+        setTimeout(fitBoard, 120);
+      }
+
+      // GAMEPLAY
+      function getExpectedIds() {
+        var ch = gameState.chain;
+        var l = ch[0], r = ch[ch.length - 1];
+        return { left: l === 1 ? 36 : l - 1, right: r === 36 ? 1 : r + 1 };
+      }
+
+      function getRanked() {
+        return gameState.players.slice().sort(function (a, b) {
+          if (a.hand.length !== b.hand.length) return a.hand.length - b.hand.length;
+          return b.score - a.score;
+        });
+      }
+
+      async function attemptPlace(cardId, side, srcEl) {
+        if (!gameState || gameState.status !== 'playing') return;
+        var activeP = gameState.players[gameState.turnIndex];
+        if (isOnlineMode && fbUser && activeP.uid !== fbUser.uid) {
+          showToast('Belum giliranmu!', 'warning');
+          return;
+        }
+        var exp = getExpectedIds();
+        if (isOnlineMode && !isP2PHost) {
+          sendToHost({ type:'action', action:'play', cardId:cardId, side:side });
+          return;
+        }
+        var ok = side === 'left' ? cardId === exp.left : cardId === exp.right;
+
+        if (!ok) {
+          sfx.wrong();
+          activeP.score = Math.max(0, activeP.score - 20);
+          if (isOnlineMode && !isP2PHost) {
+            sendToHost({ type:'action', action:'play', cardId:cardId, side:side });
+            return;
+          } else if (isOnlineMode && isP2PHost) {
+            broadcastRoomState();
+          } else { saveGame(); }
+          var target = srcEl || document.querySelector('[data-card-id="' + cardId + '"]');
+          if (target) { target.classList.remove('animate-shake'); void target.offsetWidth; target.classList.add('animate-shake'); }
+          var zone = $(side === 'left' ? 'drop-left' : 'drop-right');
+          if (zone) { zone.classList.remove('animate-shake'); void zone.offsetWidth; zone.classList.add('animate-shake'); }
+          showToast('Tidak cocok di Ujung ' + (side === 'left' ? 'Kiri' : 'Kanan') + '! (−20 poin)', 'error');
+          renderSeats();
+          $('hand-meta').textContent = activeP.hand.length + ' kartu • ' + activeP.score + ' poin';
+          return;
+        }
+
+        var elapsed = Math.max(0, (Date.now() - gameState.turnStart) / 1000);
+        var bonus = gameState.speedBonus ? Math.max(0, Math.round(50 - elapsed * 2)) : 0;
+        var gained = 100 + bonus;
+        var newScore = activeP.score + gained;
+        var newHand = activeP.hand.filter(function (id) { return id !== cardId; });
+        var newChain = side === 'left' ? [cardId].concat(gameState.chain) : gameState.chain.concat([cardId]);
+        var isWin = newHand.length === 0 || newChain.length >= 36;
+        var nextIdx = (gameState.turnIndex + 1) % gameState.players.length;
+
+        selectedCardId = null;
+        sfx.correct();
+        showToast(bonus > 0 ? ('Benar! +' + gained + ' poin (Bonus +' + bonus + ')') : ('Benar! +' + gained + ' poin'), 'success');
+
+        if (isOnlineMode && isP2PHost) {
+          activeP.score = newScore; activeP.hand = newHand; gameState.chain = newChain;
+          if (isWin) gameState.status = 'finished';
+          else { gameState.turnIndex = nextIdx; gameState.turnStart = Date.now(); }
+          broadcastRoomState();
+          return;
+        }
+
+        activeP.score = newScore;
+        activeP.hand = newHand;
+        gameState.chain = newChain;
+        if (isWin) { finishGame(); return; }
+        gameState.turnIndex = nextIdx;
+        gameState.turnStart = Date.now();
+        isCardsHidden = Boolean(gameState.privacy);
+        saveGame();
+        renderGame();
+      }
+
+      async function skipTurn(byHost) {
+        if (!gameState || gameState.status !== 'playing') return;
+        var p = gameState.players[gameState.turnIndex];
+        if (isOnlineMode && !isP2PHost) {
+          if (p.uid !== fbUser.uid) return;
+          sendToHost({ type:'action', action:'skip' });
+          return;
+        }
+        if (isOnlineMode && isP2PHost) {
+          if (byHost || p.uid === fbUser.uid) {
+            sfx.skip(); gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
+            gameState.turnStart = Date.now(); broadcastRoomState();
+            showToast((byHost ? 'Host melewati giliran ' : '') + p.name, 'warning');
+          }
+          return;
+        }
+        sfx.skip();
+        showToast(p.name + ' melewati giliran.', 'warning');
+        gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
+        gameState.turnStart = Date.now();
+        isCardsHidden = Boolean(gameState.privacy);
+        saveGame();
+        renderGame();
+      }
+
+      async function finishGame() {
+        if (isOnlineMode && isP2PHost) { gameState.status = 'finished'; broadcastRoomState(); return; }
+        if (isOnlineMode && !isP2PHost) return;
+        gameState.status = 'finished';
+        clearSave();
+        sfx.win();
+        showScreen('finished');
+        renderFinished();
+        startConfetti();
+      }
+
+      // DRAG & DROP (POINTER EVENTS)
+      var dragState = { active: false, moved: false, id: null, cardId: null, el: null, ghost: null, sx: 0, sy: 0, zone: null };
+      function zoneAt(x, y) {
+        var l = $('drop-left').getBoundingClientRect();
+        if (x >= l.left && x <= l.right && y >= l.top && y <= l.bottom) return 'left';
+        var r = $('drop-right').getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return 'right';
+        return null;
+      }
+      function setZoneHighlight(ready, z) {
+        $('drop-left').classList.toggle('drag-ready', ready);
+        $('drop-right').classList.toggle('drag-ready', ready);
+        $('drop-left').classList.toggle('drag-over', ready && z === 'left');
+        $('drop-right').classList.toggle('drag-over', ready && z === 'right');
+      }
+      function onCardPointerDown(e, cardId, el) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (isCardsHidden || !gameState || gameState.status !== 'playing') return;
+        if (isOnlineMode && fbUser) {
+          var activeP = gameState.players[gameState.turnIndex];
+          if (activeP && activeP.uid !== fbUser.uid) {
+            showToast('Belum giliranmu!', 'warning');
+            return;
+          }
+        }
+        dragState.active = true; dragState.moved = false; dragState.id = e.pointerId;
+        dragState.cardId = cardId; dragState.el = el; dragState.sx = e.clientX; dragState.sy = e.clientY;
+        window.addEventListener('pointermove', onDragMove, { passive: false });
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragEnd);
+      }
+      function onDragMove(e) {
+        if (!dragState.active || e.pointerId !== dragState.id) return;
+        if (!dragState.moved && Math.hypot(e.clientX - dragState.sx, e.clientY - dragState.sy) > 8) {
+          dragState.moved = true;
+          var c = getCard(dragState.cardId), t = getTheme(dragState.cardId);
+          var g = document.createElement('div');
+          g.id = 'drag-ghost';
+          g.className = 'domino-card ' + t.cls;
+          g.innerHTML = buildCardHtml(c);
+          document.body.appendChild(g);
+          dragState.ghost = g;
+          dragState.el.classList.add('is-dragging');
+          setZoneHighlight(true, null);
+        }
+        if (dragState.moved && dragState.ghost) {
+          e.preventDefault();
+          dragState.ghost.style.left = e.clientX + 'px';
+          dragState.ghost.style.top = e.clientY + 'px';
+          dragState.zone = zoneAt(e.clientX, e.clientY);
+          setZoneHighlight(true, dragState.zone);
+        }
+      }
+      function onDragEnd(e) {
+        if (!dragState.active || e.pointerId !== dragState.id) return;
+        window.removeEventListener('pointermove', onDragMove);
+        window.removeEventListener('pointerup', onDragEnd);
+        window.removeEventListener('pointercancel', onDragEnd);
+        if (dragState.ghost) dragState.ghost.remove();
+        if (dragState.el) dragState.el.classList.remove('is-dragging');
+        setZoneHighlight(false, null);
+
+        var moved = dragState.moved, cid = dragState.cardId, z = dragState.zone, el = dragState.el;
+        dragState.active = false; dragState.ghost = null; dragState.zone = null;
+        if (moved) {
+          if (z) attemptPlace(cid, z, el);
+        } else {
+          sfx.click();
+          selectedCardId = selectedCardId === cid ? null : cid;
+          document.querySelectorAll('#hand-list .domino-card').forEach(function (n) {
+            n.classList.toggle('is-selected', Number(n.getAttribute('data-card-id')) === selectedCardId);
+          });
+          setZoneHighlight(Boolean(selectedCardId), null);
+        }
+      }
+
+      // RENDERING
+      function renderSeats() {
+        var activeId = gameState.players[gameState.turnIndex].id;
+        $('seats-bar').innerHTML = gameState.players.map(function (p, i) {
+          var s = SUITS[i % SUITS.length];
+          var isAct = p.id === activeId;
+          var dot = isOnlineMode ? '<span class="online-dot ' + (p.online ? '' : 'off') + '"></span>' : '';
+          return (
+            '<div class="seat-chip ' + (isAct ? 'active' : '') + '">' +
+              '<span class="seat-suit ' + (s.red ? 'suit-red' : 'suit-black') + '">' + s.sym + '</span>' +
+              '<div class="seat-meta">' +
+                '<div class="seat-name">' + dot + escapeHtml(p.name) + (isAct ? ' <span class="seat-turn-badge">● GILIRAN</span>' : '') + '</div>' +
+                '<div class="seat-stats">Sisa ' + p.hand.length + ' kartu</div>' +
+              '</div>' +
+              '<span class="seat-score">' + p.score + '</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderGame() {
+        var activeP = gameState.players[gameState.turnIndex];
+        var myP = isOnlineMode && fbUser
+          ? (gameState.players.find(function (pl) { return pl.uid === fbUser.uid; }) || activeP)
+          : activeP;
+        var isMyTurn = !isOnlineMode || (fbUser && activeP.uid === fbUser.uid);
+        var isHost = isOnlineMode && fbUser && onlineRoomData && onlineRoomData.hostUid === fbUser.uid;
+
+        $('nav-turn-text').textContent = 'Giliran: ' + activeP.name;
+        $('hand-owner').textContent = isOnlineMode ? (myP.name + (isMyTurn ? ' (Giliranmu!)' : '')) : activeP.name;
+        $('hand-meta').textContent = myP.hand.length + ' kartu • ' + myP.score + ' poin';
+        $('privacy-player-name').textContent = activeP.name;
+        $('board-count-pill').textContent = gameState.chain.length + ' / 36';
+
+        $('btn-skip').classList.toggle('hidden', isOnlineMode && !isMyTurn);
+        $('btn-host-skip').classList.toggle('hidden', !(isHost && !isMyTurn));
+        $('btn-end-game').classList.toggle('hidden', isOnlineMode && !isHost);
+        $('btn-privacy-toggle').classList.toggle('hidden', isOnlineMode);
+
+        renderSeats();
+
+        // Board Chain
+        var ch = gameState.chain;
+        $('left-end-val').textContent = getCard(ch[0]).left;
+        $('right-end-val').textContent = getCard(ch[ch.length - 1]).right;
+        $('chain-cards-wrap').innerHTML = ch.map(function (cid, i) {
+          var c = getCard(cid), t = getTheme(cid);
+          return (i > 0 ? '<div class="chain-connector"></div>' : '') +
+            '<div class="domino-card on-board ' + t.cls + '">' + buildCardHtml(c) + '</div>';
+        }).join('');
+
+        // Privacy
+        $('privacy-box').classList.toggle('hidden', !isCardsHidden);
+        $('hand-list').classList.toggle('hidden', isCardsHidden);
+        $('scroll-bar-btns').classList.toggle('hidden', isCardsHidden);
+        $('btn-privacy-toggle').textContent = isCardsHidden ? '👁 Tampilkan Kartu' : '🙈 Sembunyikan Kartu';
+
+        // Player Hand
+        var list = $('hand-list');
+        list.innerHTML = '';
+        myP.hand.forEach(function (cid) {
+          var c = getCard(cid), t = getTheme(cid);
+          var el = document.createElement('div');
+          el.className = 'domino-card ' + t.cls;
+          if (!isMyTurn) el.style.opacity = '0.72';
+          el.setAttribute('data-card-id', String(cid));
+          el.innerHTML = buildCardHtml(c);
+          el.addEventListener('pointerdown', function (e) { onCardPointerDown(e, cid, el); });
+          list.appendChild(el);
+        });
+
+        // Timer
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(function () {
+          if (!gameState || gameState.status !== 'playing') return;
+          $('turn-timer').textContent = Math.max(0, Math.floor((Date.now() - gameState.turnStart) / 1000)) + 's';
+        }, 1000);
+      }
+
+      function renderFinished() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        var ranked = getRanked();
+        var isHost = !isOnlineMode || (fbUser && onlineRoomData && onlineRoomData.hostUid === fbUser.uid);
+        $('btn-play-again').classList.toggle('hidden', !isHost);
+
+        var slots = [
+          { idx: 1, h: '110px', bg: '#cbd5e1', lbl: '🥈 2' },
+          { idx: 0, h: '145px', bg: '#facc15', lbl: '🥇 1' },
+          { idx: 2, h: '92px',  bg: '#fdba74', lbl: '🥉 3' }
+        ];
+        $('podium-wrap').innerHTML = slots.map(function (s) {
+          var p = ranked[s.idx]; if (!p) return '';
+          return '<div class="podium-col">' +
+            '<div style="font-size:12px;font-weight:900;margin-bottom:2px;">' + escapeHtml(p.name) + '</div>' +
+            '<div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">' + p.score + ' poin</div>' +
+            '<div class="podium-bar" style="height:' + s.h + ';background:' + s.bg + ';"><span>' + s.lbl + '</span><span style="font-size:10px;">Sisa ' + p.hand.length + '</span></div>' +
+          '</div>';
+        }).join('');
+
+        $('final-lb').innerHTML = ranked.map(function (p, i) {
+          return '<div class="lb-row"><div style="display:flex;align-items:center;gap:8px;"><span class="lb-rank">' + (i + 1) + '.</span><strong>' + escapeHtml(p.name) + '</strong></div><span>' + p.score + ' poin • Sisa ' + p.hand.length + '</span></div>';
+        }).join('');
+      }
+
+      // CONFETTI
+      function startConfetti() {
+        var cv = $('confetti-canvas'), ctx = cv.getContext('2d');
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+        var cols = ['#3b82f6', '#14b8a6', '#f97316', '#a855f7', '#ec4899', '#facc15'];
+        var pts = Array.from({ length: 80 }, function () {
+          return { x: Math.random() * cv.width, y: Math.random() * -cv.height, vy: 2 + Math.random() * 3, c: cols[Math.floor(Math.random() * cols.length)], s: 6 + Math.random() * 5 };
+        });
+        function loop() {
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          pts.forEach(function (p) {
+            p.y += p.vy; if (p.y > cv.height) p.y = -10;
+            ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s * 0.7);
+          });
+          confettiAnim = requestAnimationFrame(loop);
+        }
+        loop();
+      }
+      function stopConfetti() {
+        if (confettiAnim) { cancelAnimationFrame(confettiAnim); confettiAnim = null; }
+        var cv = $('confetti-canvas');
+        if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+      }
+
+      // PAN BOARD (Mouse/Touch drag on empty felt)
+      var panState = { active: false, sx: 0, sy: 0, ox: 0, oy: 0 };
+      $('board-viewport').addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.drop-zone') || e.target.closest('.domino-card')) return;
+        panState.active = true; panState.sx = e.clientX; panState.sy = e.clientY; panState.ox = panX; panState.oy = panY;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!panState.active) return;
+        panX = panState.ox + (e.clientX - panState.sx);
+        panY = panState.oy + (e.clientY - panState.sy);
+        applyTransform();
+      });
+      window.addEventListener('pointerup', function () { panState.active = false; });
+      $('board-viewport').addEventListener('wheel', function (e) {
+        if (e.ctrlKey) { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 0.12 : -0.12)); }
+      }, { passive: false });
+
+      // EVENT LISTENERS
+      $('btn-sound').addEventListener('click', function () { soundOn = !soundOn; this.textContent = soundOn ? '🔊' : '🔇'; });
+      $('btn-conn-status').addEventListener('click', function () {
+        showToast('Mode online memakai WebSocket Vercel dengan kode ruang. Ruang bersifat sementara tanpa database.', 'info');
+      });
+      $('btn-create-room').addEventListener('click', createOnlineRoom);
+      $('btn-join-room').addEventListener('click', joinOnlineRoom);
+      $('input-join-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinOnlineRoom(); });
+      $('btn-rejoin-room').addEventListener('click', function () { showToast('Masukkan kembali kode ruang dari host untuk bergabung.', 'info'); });
+      $('btn-dismiss-rejoin').addEventListener('click', function () { clearOnlineSession(); $('rejoin-banner').classList.add('hidden'); });
+      $('btn-copy-code').addEventListener('click', function () { if (activeRoomCode) copyTextFallback(activeRoomCode); });
+      $('btn-leave-online').addEventListener('click', function () { leaveOnlineLocal(); });
+      $('btn-start-online').addEventListener('click', startOnlineGame);
+
+      $('btn-switch-offline').addEventListener('click', function () {
+        $('lobby-online-entry').classList.add('hidden');
+        $('lobby-offline-setup').classList.remove('hidden');
+      });
+      $('btn-switch-online').addEventListener('click', function () {
+        $('lobby-offline-setup').classList.add('hidden');
+        $('lobby-online-entry').classList.remove('hidden');
+      });
+      $('btn-start-offline').addEventListener('click', function () { startGame(null); });
+      $('btn-resume-offline').addEventListener('click', function () {
+        try {
+          isOnlineMode = false;
+          gameState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          isCardsHidden = false;
+          showScreen('game');
+          renderGame();
+          setTimeout(fitBoard, 120);
+        } catch (e) { clearSave(); }
+      });
+      $('btn-discard-save').addEventListener('click', function () { clearSave(); $('resume-banner').classList.add('hidden'); });
+
+      $('btn-zoom-in').addEventListener('click', function () { setZoom(zoom + 0.15); });
+      $('btn-zoom-out').addEventListener('click', function () { setZoom(zoom - 0.15); });
+      $('btn-zoom-reset').addEventListener('click', function () { panX = 0; panY = 0; setZoom(1); });
+      $('btn-zoom-fit').addEventListener('click', fitBoard);
+
+      $('drop-left').addEventListener('click', function () { if (selectedCardId) attemptPlace(selectedCardId, 'left'); });
+      $('drop-right').addEventListener('click', function () { if (selectedCardId) attemptPlace(selectedCardId, 'right'); });
+
+      $('btn-scroll-prev').addEventListener('click', function () {
+        var el = $('hand-list');
+        if (window.innerWidth <= 768) el.scrollBy({ left: -210, behavior: 'smooth' });
+        else el.scrollBy({ top: -180, behavior: 'smooth' });
+      });
+      $('btn-scroll-next').addEventListener('click', function () {
+        var el = $('hand-list');
+        if (window.innerWidth <= 768) el.scrollBy({ left: 210, behavior: 'smooth' });
+        else el.scrollBy({ top: 180, behavior: 'smooth' });
+      });
+
+      $('btn-privacy-toggle').addEventListener('click', function () { isCardsHidden = !isCardsHidden; renderGame(); });
+      $('btn-reveal').addEventListener('click', function () { isCardsHidden = false; renderGame(); });
+      $('btn-skip').addEventListener('click', function () { skipTurn(false); });
+      $('btn-host-skip').addEventListener('click', function () { skipTurn(true); });
+      $('btn-end-game').addEventListener('click', function () {
+        showConfirm('Akhiri Game?', 'Pemenang langsung ditentukan dari sisa kartu paling sedikit lalu skor tertinggi.', finishGame);
+      });
+
+      $('btn-open-lb').addEventListener('click', function () {
+        if (!gameState) return;
+        $('lb-modal-list').innerHTML = getRanked().map(function (p, i) {
+          return '<div class="lb-row"><div style="display:flex;align-items:center;gap:8px;"><span class="lb-rank">' + (i + 1) + '.</span><strong>' + escapeHtml(p.name) + '</strong></div><span>' + p.score + ' poin • Sisa ' + p.hand.length + '</span></div>';
+        }).join('');
+        $('modal-lb').classList.remove('hidden');
+      });
+      $('btn-close-lb').addEventListener('click', function () { $('modal-lb').classList.add('hidden'); });
+
+      $('btn-play-again').addEventListener('click', function () {
+        if (isOnlineMode) {
+          if (!isP2PHost) { showToast('Tunggu host memulai permainan berikutnya.', 'info'); return; }
+          Object.keys(onlineRoomData.players).forEach(function (uid) {
+            var p = onlineRoomData.players[uid]; p.score = 0; p.hand = [];
+          });
+          onlineRoomData.status = 'lobby'; onlineRoomData.chain = []; onlineRoomData.turnIndex = 0;
+          gameState = null; hasPlayedWinSfx = false; stopConfetti(); broadcastRoomState();
+          return;
+        }
+        startGame(gameState ? gameState.players.map(function (p) { return p.name; }) : null);
+      });
+
+      $('btn-back-lobby').addEventListener('click', async function () {
+        if (isOnlineMode) { leaveOnlineLocal(); }
+        else { stopConfetti(); showScreen('lobby'); checkSavedGame(); }
+      });
+
+      $('btn-home').addEventListener('click', function () {
+        showConfirm('Kembali ke Beranda?', 'Progres offline tetap tersimpan; untuk online kamu bisa gabung kembali nanti.', async function () {
+          if (isOnlineMode) { leaveOnlineLocal(); }
+          else { stopConfetti(); showScreen('lobby'); checkSavedGame(); }
+        });
+      });
+
+      window.addEventListener('beforeunload', function () {
+        if (isOnlineMode && isP2PHost) Object.keys(peerConnections).forEach(function(id){ try { peerConnections[id].close(); } catch(e){} });
+      });
+
+      // Boot instantly
+      renderLobby();
+      checkSavedGame();
+      checkOnlineRejoin();
+      showScreen('lobby');
+      setConnUI('offline','Siap • Vercel');
+    })();
+  </script>
+</body>
+</html>
